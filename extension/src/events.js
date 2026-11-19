@@ -439,10 +439,10 @@ function prefersReducedMotion() {
 }
 
 // Every close, after a switch or not (Esc, the shortcut with nothing
-// selected, the toolbar button, the gear), fades the whole window at once:
-// the panels and the toolbar leave with the tiles, and quicker than they
-// came in.
-function closeOverview() {
+// selected, the toolbar button, the gear, the ask for a rating's link),
+// fades the whole window at once: the panels and the toolbar leave with the
+// tiles, and quicker than they came in.
+export function closeOverview() {
   if (prefersReducedMotion()) {
     leave();
     return;

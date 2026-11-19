@@ -1,10 +1,11 @@
 // main.js
 import { state, fetchAllTabs, currentSiteHost } from './state.js';
-import { initializeEventListeners, handleFilterChange, markReady } from './events.js';
+import { initializeEventListeners, handleFilterChange, markReady, closeOverview } from './events.js';
 import { loadSettings } from './settings.js';
 import { localizeStaticText, t } from './i18n.js';
 import { readTryIt } from './tryit.js';
-import { showTip, lookNoticeDue, showLookNotice } from './tips.js';
+import { showTip, tipDue, lookNoticeDue, showLookNotice } from './tips.js';
+import { readRating, startRatingAsk, ratingAskSeen } from './rating.js';
 import { markInView, prepareSpreadEntrance } from './dom.js';
 import { showBackdrop } from './backdrop.js';
 import { preloadCovers, followCurrentCover } from './thumbnail.js';
@@ -34,8 +35,12 @@ async function main() {
   // the search box instead of being lost.
   searchEl?.focus();
 
-  const [settings, , tryIt, shortcuts, lookNotice] = await Promise.all([loadSettings(), fetchAllTabs(), readTryIt(), readShortcuts(), lookNoticeDue()]);
+  const [settings, , tryIt, shortcuts, lookNotice, rating] = await Promise.all([loadSettings(), fetchAllTabs(), readTryIt(), readShortcuts(), lookNoticeDue(), readRating()]);
   const shortcut = shortcuts['open-overview'];
+  // Opened with the site shortcut, the tip names that key: pressed again,
+  // it too goes to the selection.
+  const pressed = params.get('scope') === 'site' ? shortcuts['open-overview-site'] || shortcut : shortcut;
+  const tipOptions = { showTips: settings.showTips, tryIt, shortcut: pressed, viaClick: params.get('via') === 'click' };
   // The picture behind the cards, when chosen, comes in on its own: nothing waits for it.
   showBackdrop();
 
@@ -63,6 +68,11 @@ async function main() {
   // The badge first: it can wrap the toolbar onto a second row, and cards
   // spread out are placed for the room the toolbar leaves.
   updateShortcutHint(shortcut);
+  // This opening counts towards the ask for a rating (rating.js), which may
+  // come only when no other notice is due: the notice of the new look, or
+  // this opening's tip. It joins the toolbar now, so the cards too are
+  // placed for the room it leaves.
+  startRatingAsk(rating, { quiet: !(lookNotice && state.spreadOut) && !tipDue(tipOptions), close: closeOverview });
 
   const gridEl = document.getElementById('grid');
   gridEl?.classList.add('entering');
@@ -80,13 +90,11 @@ async function main() {
     ]);
   }).then(() => {
     gridEl?.classList.remove('entering');
-    // A tip, if one is due, once the cards have settled (tips.js). Opened
-    // with the site shortcut, the tip names that key: pressed again, it too
-    // goes to the selection.
-    const pressed = params.get('scope') === 'site' ? shortcuts['open-overview-site'] || shortcut : shortcut;
-    // After the update to version 2, once: the notice of the new look instead.
-    if (lookNotice && showLookNotice(state.spreadOut)) return;
-    showTip({ showTips: settings.showTips, tryIt, shortcut: pressed, viaClick: params.get('via') === 'click' });
+    // A tip, if one is due, once the cards have settled (tips.js); after
+    // the update to version 2, once, the notice of the new look instead.
+    if (!(lookNotice && showLookNotice(state.spreadOut))) showTip(tipOptions);
+    // The ask for a rating, if it is still there, has been seen.
+    ratingAskSeen();
   });
 
   initializeEventListeners(Object.values(shortcuts));

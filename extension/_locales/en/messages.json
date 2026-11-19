@@ -451,6 +451,24 @@
       }
     }
   },
+  "rateAsk": {
+    "message": "Finding Tab Mission useful? $link$",
+    "description": "Tab Mission window: a quiet ask for a rating, shown on a few openings to people who have used Tab Mission for a while (20 openings on 5 days). $link$ is the link rateAskLink, placed where it reads best in this language. Do not offer anything in return: the store forbids it.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Rate it on the Chrome Web Store"
+      }
+    }
+  },
+  "rateAskLink": {
+    "message": "Rate it on the Chrome Web Store",
+    "description": "Tab Mission window: the link in rateAsk, which opens Tab Mission's reviews on the Chrome Web Store. Use the store's own name in this language."
+  },
+  "rateAskClose": {
+    "message": "Don't ask again",
+    "description": "Tab Mission window: hover text and screen reader name of the × button after the ask for a rating, which hides it for good."
+  },
   "groupRecent": {
     "message": "Recent",
     "description": "Tab Mission, grouped by site: label above the most recent tabs."
