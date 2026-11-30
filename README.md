@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/QC_P-6s4Slc"><img src="assets/production/overview.png" alt="Any tab, one key away. The tabs of a Chrome window spread out as cards on the page, with the search box above them" width="640"></a>
+  <a href="https://youtu.be/QC_P-6s4Slc"><img src="assets/production/overview.gif" alt="A short loop of Tab Mission. Pressing the shortcut twice goes back to the last tab. Then the tabs spread out as cards on the page, and pointing at a card and pressing the shortcut again opens that tab" width="760"></a>
   <br>
   <a href="https://youtu.be/QC_P-6s4Slc">▶ Watch it in 23 seconds</a>
 </p>
