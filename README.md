@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/uhrcGRLRPa8"><img src="assets/production/tutorial-thumbnail.jpg" alt="Any tab, one key away. Tab Mission tutorial on YouTube" width="640"></a>
+  <a href="https://youtu.be/QC_P-6s4Slc"><img src="assets/production/overview.png" alt="Any tab, one key away. The tabs of a Chrome window spread out as cards on the page, with the search box above them" width="640"></a>
   <br>
-  <a href="https://youtu.be/uhrcGRLRPa8">▶ Watch the tutorial</a>
+  <a href="https://youtu.be/QC_P-6s4Slc">▶ Watch it in 23 seconds</a>
 </p>
 
 ---
