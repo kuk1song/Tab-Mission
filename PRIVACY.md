@@ -1,6 +1,6 @@
 # Privacy Policy for Tab Mission
 
-**Last Updated: 2026-11-30**
+**Last Updated: 2026-12-01**
 
 Thank you for using Tab Mission ("the Extension"). This policy explains exactly what the Extension reads, where that data stays, and why each permission is needed. It describes version 2.1.0; section 5 lists what earlier versions do differently.
 
