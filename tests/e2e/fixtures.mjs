@@ -257,7 +257,13 @@ export const test = base.extend({
     // A new install gives the Tab Mission window its tips (background.js).
     // tips.spec gives them back where it tests them; elsewhere they would
     // cover cards that tests point at.
-    await expect.poll(() => sw.evaluate(() => chrome.storage.local.get('tipsLeft').then((r) => r.tipsLeft))).toEqual({ open: 3, back: 3, point: 3 });
+    // 15 s like the welcome page above, not the 5 s that product checks get:
+    // this waits for the browser to start, and the product promises no time
+    // for that. background.js sends this write before it opens the welcome
+    // page; on windows-latest the read below still took over 5 s twice while
+    // the whole browser stalled (CI of #74 and of 4ff899c on main). Measured
+    // over two full runs there (PR #84), it took 2.2 s at most.
+    await expect.poll(() => sw.evaluate(() => chrome.storage.local.get('tipsLeft').then((r) => r.tipsLeft)), { timeout: 15_000 }).toEqual({ open: 3, back: 3, point: 3 });
     await sw.evaluate(() => chrome.storage.local.remove('tipsLeft'));
     // Grouping by site is on for users by default and applies to any number
     // of tabs, so each recent tab would have a second tile. Most tests are
