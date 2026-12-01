@@ -452,8 +452,8 @@
     }
   },
   "rateAsk": {
-    "message": "Tab Mission ti è utile? $link$",
-    "description": "Tab Mission window: a quiet ask for a rating, shown on a few openings to people who have used Tab Mission for a while (20 openings on 5 days). $link$ is the link rateAskLink, placed where it reads best in this language. Do not offer anything in return: the store forbids it.",
+    "message": "Grazie per aver scelto Tab Mission. $link$",
+    "description": "Tab Mission window: a quiet ask for a rating, shown on a few openings, at least a week apart, to people who have used Tab Mission for a while (20 openings on 5 days). $link$ is the link rateAskLink, placed where it reads best in this language. Thank or invite; do not open with a question about what they think of it, and do not offer anything in return (the store forbids that).",
     "placeholders": {
       "link": {
         "content": "$1",

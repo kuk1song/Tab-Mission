@@ -3,7 +3,7 @@ import { REVIEWS_URL, dayOf } from '../../extension/src/rating.js';
 
 // The ask for a rating (src/rating.js): one quiet line under the settings
 // button, on the opening after 20 openings on 5 days, until it has been seen
-// on 3 openings or answered; never with another notice. The counts are
+// on 3 openings, 7 days apart at least, or answered; never with another notice. The counts are
 // seeded here rather than made by opening Tab Mission 20 times.
 const VISITED = ['alpha', 'beta', 'gamma'];
 // A window that fits the Windows runner's 1024 px screen (as in spread.spec
@@ -16,7 +16,7 @@ const stored = (ext) => ext.sw.evaluate(() => chrome.storage.local.get('ratingAs
 // next opening asks. Their last day is long gone, so that opening counts a day.
 function seed(ext, more = {}) {
   return ext.sw.evaluate((record) => chrome.storage.local.set({ ratingAsk: record }),
-    { opens: 20, days: 5, day: '2000-01-01', shown: 0, done: false, ...more });
+    { opens: 20, days: 5, day: '2000-01-01', shown: 0, shownDay: '', done: false, ...more });
 }
 const message = (page, key, substitutions) => page.evaluate(([key, substitutions]) => chrome.i18n.getMessage(key, substitutions), [key, substitutions]);
 const settle = (page) => page.locator('#grid:not(.entering)').waitFor();
@@ -110,7 +110,7 @@ for (const [look, settings] of Object.entries(LOOKS)) {
     expect(shown.cards.length).toBeGreaterThanOrEqual(VISITED.length);
     expect(shown.cards.filter((card) => overlap(shown.ask, card))).toEqual([]);
     // This opening is counted, on a new day, and has used one showing.
-    await expect.poll(() => stored(ext)).toEqual({ opens: 21, days: 6, day: dayOf(Date.now()), shown: 1, done: false });
+    await expect.poll(() => stored(ext)).toEqual({ opens: 21, days: 6, day: dayOf(Date.now()), shown: 1, shownDay: dayOf(Date.now()), done: false });
   });
 }
 
@@ -193,18 +193,32 @@ test('its close button hides it for good, leaving the keyboard in the search box
   expect(await stored(ext)).toMatchObject({ opens: 21, done: true });
 });
 
-test('seen on 3 openings, it asks no more, and nothing more is counted', async ({ ext, context }) => {
+test('seen, it waits 7 days before it asks again; seen on 3 openings, it asks no more, and nothing more is counted', async ({ ext, context }) => {
   await ext.openWindow(VISITED);
   await seed(ext);
+  let opens = 20;
   for (let shown = 1; shown <= 3; shown++) {
     const { view, close } = await open(ext, context, {});
     await expect(view.locator('.rate-ask')).toBeVisible();
-    await expect.poll(() => stored(ext)).toMatchObject({ opens: 20 + shown, shown });
+    opens += 1;
+    await expect.poll(() => stored(ext)).toMatchObject({ opens, shown });
+    // Seen on the day this opening was counted for.
+    const seen = await stored(ext);
+    expect(seen.shownDay).toBe(seen.day);
     await close();
+    if (shown === 3) break;
+    // The next opening, the same day: no ask, and none of its showings used.
+    const soon = await open(ext, context, {});
+    await expect(soon.view.locator('.rate-ask')).toHaveCount(0);
+    opens += 1;
+    await expect.poll(() => stored(ext)).toMatchObject({ opens, shown, shownDay: seen.shownDay });
+    await soon.close();
+    // As if that showing were long ago (the days in between are in tests/rating.test.mjs).
+    await seed(ext, { ...await stored(ext), shownDay: '2000-01-01' });
   }
   const { view } = await open(ext, context, {});
   await expect(view.locator('.rate-ask')).toHaveCount(0);
-  expect(await stored(ext)).toMatchObject({ opens: 23, shown: 3, done: false });
+  expect(await stored(ext)).toMatchObject({ opens: 25, shown: 3, done: false });
 });
 
 test('never with the notice of the new look: the notice wins, and the ask comes on a later opening', async ({ ext, context }) => {

@@ -1,10 +1,11 @@
 // rating.js: a quiet ask for a rating on the Chrome Web Store, in the Tab
 // Mission window, for people who have clearly been using Tab Mission. Once
 // the window has opened ASK_AFTER_OPENS times on ASK_AFTER_DAYS different
-// days, the next opening asks, and so do the ones after it until the ask has
-// been seen on ASK_SHOWS openings or answered (its link or its close
-// button). The store's rules allow nothing in return for a rating: it only
-// asks. The counts are kept with chrome.storage.local on this computer and
+// days, the next opening asks. Seen and left alone, it asks again no sooner
+// than ASK_GAP_DAYS days later, until it has been seen on ASK_SHOWS openings
+// or answered (its link or its close button). It thanks and invites, with no
+// question first, and the store's rules allow nothing in return for a
+// rating. The counts are kept with chrome.storage.local on this computer and
 // never sent anywhere; once the ask is over they are no longer written.
 //
 // The ask is one line under the settings button, in the toolbar's flow: put
@@ -20,6 +21,7 @@ export const RATING_KEY = 'ratingAsk';
 export const ASK_AFTER_OPENS = 20;
 export const ASK_AFTER_DAYS = 5;
 export const ASK_SHOWS = 3;
+export const ASK_GAP_DAYS = 7;
 // The store's reviews of Tab Mission; utm_source tells the store's own
 // statistics that the visit came from this ask (the settings page's link
 // says options), and nothing about the person.
@@ -35,8 +37,8 @@ export function dayOf(time) {
 const whole = (value) => (Number.isInteger(value) && value > 0 ? value : 0);
 
 // The counts as stored: openings, the days they were on and the last of
-// those days, openings that showed the ask, and whether it was answered.
-// Anything missing or damaged counts as none.
+// those days, openings that showed the ask and the day of the last of them,
+// and whether it was answered. Anything missing or damaged counts as none.
 export function readCounts(stored) {
   const s = stored && typeof stored === 'object' ? stored : {};
   return {
@@ -44,6 +46,7 @@ export function readCounts(stored) {
     days: whole(s.days),
     day: typeof s.day === 'string' ? s.day : '',
     shown: whole(s.shown),
+    shownDay: typeof s.shownDay === 'string' ? s.shownDay : '',
     done: s.done === true,
   };
 }
@@ -53,9 +56,23 @@ export function askOver(counts) {
   return counts.done || counts.shown >= ASK_SHOWS;
 }
 
-// Whether an opening asks, by the counts from before it.
-export function askDue(counts) {
-  return !askOver(counts) && counts.opens >= ASK_AFTER_OPENS && counts.days >= ASK_AFTER_DAYS;
+// The days from one day to a later one, both as dayOf names them, by the
+// calendar (a day with a clock change is one day); NaN when either is no day.
+export function daysFrom(day, later) {
+  const start = (name) => {
+    const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(name);
+    return parts ? Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3])) : NaN;
+  };
+  return (start(later) - start(day)) / 86400000;
+}
+
+// Whether an opening at this time asks, by the counts from before it: after
+// enough use, and ASK_GAP_DAYS days or more after the day it was last seen.
+// A clock set back since then makes it wait; a damaged day does not hold it
+// back for good.
+export function askDue(counts, time) {
+  if (askOver(counts) || counts.opens < ASK_AFTER_OPENS || counts.days < ASK_AFTER_DAYS) return false;
+  return !(counts.shown > 0 && daysFrom(counts.shownDay, dayOf(time)) < ASK_GAP_DAYS);
 }
 
 // The counts with one more opening at this time, which is one more day when
@@ -95,8 +112,9 @@ function save(next) {
 // close closes the window (events.js). Whether it put the ask in.
 export function startRatingAsk(stored, { quiet, close }) {
   if (!stored || askOver(stored)) return false;
-  const due = askDue(stored);
-  save(countOpening(stored, Date.now()));
+  const now = Date.now();
+  const due = askDue(stored, now);
+  save(countOpening(stored, now));
   if (!due || !quiet) return false;
   const root = document.getElementById('root');
   // As for a tip (tips.js): in a small window it would crowd the cards.
@@ -116,12 +134,13 @@ function ownPageInFront() {
 }
 
 // Once the cards have settled (main.js): the ask, still shown, has been seen
-// on this opening. A window closed before that (the shortcut pressed twice
-// to go back) used none of its showings.
+// on this opening, on the day the opening was counted for. A window closed
+// before that (the shortcut pressed twice to go back) used none of its
+// showings.
 export function ratingAskSeen() {
   if (!ask || seen || ask.classList.contains('out') || document.getElementById('root')?.classList.contains('closing')) return;
   seen = true;
-  save({ ...counts, shown: counts.shown + 1 });
+  save({ ...counts, shown: counts.shown + 1, shownDay: counts.day });
 }
 
 // A tip came (tips.js): the ask goes for this window. Its room stays, so the
@@ -174,7 +193,7 @@ function makeAsk(close) {
 
   // The link inside the sentence, where the language puts it.
   const marker = '%LINK%';
-  const [before, after = ''] = (t('rateAsk', [marker]) || `Finding Tab Mission useful? ${marker}`).split(marker);
+  const [before, after = ''] = (t('rateAsk', [marker]) || `Thanks for using Tab Mission. ${marker}`).split(marker);
   const text = document.createElement('span');
   text.className = 'rate-ask-text';
   text.append(before, link, after);
