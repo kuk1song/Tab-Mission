@@ -1,6 +1,6 @@
 {
   "name": "tab-mission",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Bring Mission Control from macOS to your Chrome. See every tab as a card, jump straight to the one you want, search as you type.",
   "private": true,
   "license": "MIT",

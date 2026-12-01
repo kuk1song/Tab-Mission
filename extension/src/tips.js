@@ -14,6 +14,7 @@ import { t } from './i18n.js';
 import { state } from './state.js';
 import { noteTipShown } from './tryit.js';
 import { LOOK_NOTICE_KEY } from './settings.js';
+import { hideRatingAsk } from './rating.js';
 
 // Say this to screen readers, through the window's one live region (#status
 // in overview.html; '' clears it). A tip, the empty grid and a closed tab
@@ -111,15 +112,22 @@ const TEXTS = {
   point: ['tipPoint', (s) => `Press ${s} to go to this tab`],
 };
 
+// Whether the tip of this opening is due: showTip shows it once the cards
+// settle, if nothing has stopped it by then and it has its anchor and the
+// room. The ask for a rating (rating.js) waits for an opening without one.
+export function tipDue({ showTips, tryIt, shortcut, viaClick }) {
+  const step = viaClick ? 'open' : 'back';
+  return Boolean(shortcut) && (showTips || (!tryIt[step] && tryIt.tipsLeft[step] > 0));
+}
+
 // Called once the cards have settled after opening. shortcut is the assigned
 // key as text ('' when none, then there is nothing to teach).
 export function showTip(options) {
   due = options;
-  const { showTips, tryIt, shortcut, viaClick } = options;
+  const { viaClick } = options;
   const search = document.getElementById('search');
-  if (blocked || !shortcut || search?.value) return;
+  if (blocked || search?.value || !tipDue(options)) return;
   const step = viaClick ? 'open' : 'back';
-  if (!showTips && (tryIt[step] || !tryIt.tipsLeft[step])) return;
 
   let anchor = null;
   if (viaClick) {
@@ -153,6 +161,8 @@ function put(make, kind, anchor) {
   tip = make();
   tip.dataset.anchor = kind;
   root.append(tip);
+  // Never with the ask for a rating: the tip wins, the ask waits.
+  hideRatingAsk();
   place(tip, anchor, root);
   announce(tip.textContent);
   document.getElementById('grid')?.addEventListener('scroll', hideTip, { once: true });

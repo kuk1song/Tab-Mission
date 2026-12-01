@@ -770,6 +770,66 @@ html, body {
 .tip.above::before { top: auto; bottom: -6px; }
 @keyframes tipIn { from { opacity: 0; } to { opacity: 1; } }
 
+/* The ask for a rating (rating.js): a line of its own under the settings
+   button, in the toolbar's flow, so it covers neither a card nor the search
+   box and the cards are placed for the room it leaves. Quiet: the toolbar's
+   muted hint text on a pill like its chips, the link in the text's own
+   color, underlined (the accent is the selection's). Gone (answered, or a
+   tip came), it leaves its room empty, so the cards stay where they are. */
+.rate-ask {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.rate-ask-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 3px 2px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--control-bg, var(--surface));
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 18px;
+  transition: opacity 150ms ease-in, visibility 0s linear 150ms;
+}
+.rate-ask-text { min-width: 0; text-wrap: pretty; }
+.rate-ask a {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+}
+.rate-ask a:hover { text-decoration-color: currentColor; }
+.rate-ask-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.rate-ask-close svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.rate-ask-close:hover { color: var(--fg); background: var(--hover); }
+.rate-ask.out .rate-ask-line { opacity: 0; visibility: hidden; }
+
 /* Read by screen readers only (#status). */
 .visually-hidden {
   position: absolute;
@@ -799,7 +859,8 @@ html, body {
   .group-label,
   .thumbnail,
   .scope-token,
-  .tip {
+  .tip,
+  .rate-ask-line {
     animation: none !important;
     transition: none !important;
   }
@@ -1003,10 +1064,14 @@ html, body {
 :root[data-spread] .ctrl:hover,
 :root[data-spread] .icon-btn:hover { background: linear-gradient(var(--hover), var(--hover)), var(--control-bg); }
 :root[data-spread] .toolbar:not(.searching) .ctrl:has(input:checked) { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--control-bg); }
+/* The ask for a rating: a row of its own, at the right under the settings
+   button, or in the middle under it once the controls are there. */
+:root[data-spread] .rate-ask { grid-column: 1 / -1; }
 @container overview (width < 80rem) {
   :root[data-spread] .toolbar { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   :root[data-spread] .search-field { grid-column: 1; box-sizing: border-box; width: min(100%, 34rem); }
   :root[data-spread] .toolbar-controls { grid-column: 1; justify-content: center; }
+  :root[data-spread] .rate-ask { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .grid.spread.entering .tile .meta { animation: none !important; }
